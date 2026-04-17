@@ -72,6 +72,7 @@ En Compose, las URLs internas usan los nombres de servicio DNS de Docker (`http:
 
 Base: `http://localhost:8080`
 
+- **Swagger UI** (documentacion interactiva): abre en el navegador `http://localhost:8080/swagger/` (el YAML OpenAPI esta en `GET /swagger/openapi.yaml`).
 - Salud del gateway: `GET /health`
 - Catalogo (prefijo `/api/v1/catalog`): `GET /health`, `GET /products`, `POST /products`, `GET /products/{id}`
 - Usuarios (`/api/v1/users`): `GET /health`, `POST /users`, `GET /users/{id}`

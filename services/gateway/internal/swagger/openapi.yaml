@@ -1,0 +1,399 @@
+openapi: 3.0.3
+info:
+  title: PlazaCo API
+  description: |
+    API unificada detrás del gateway (`/api/v1/...`).
+    Cada prefijo reenvía al microservicio correspondiente.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Gateway local
+  - url: http://127.0.0.1:8080
+    description: Gateway local (IP)
+
+tags:
+  - name: Gateway
+  - name: Catalog
+  - name: Users
+  - name: Orders
+
+paths:
+  /health:
+    get:
+      tags: [Gateway]
+      summary: Salud del gateway
+      operationId: gatewayHealth
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /api/v1/catalog/health:
+    get:
+      tags: [Catalog]
+      summary: Salud del servicio catálogo
+      operationId: catalogHealth
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /api/v1/catalog/products:
+    get:
+      tags: [Catalog]
+      summary: Listar productos
+      operationId: listProducts
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+      responses:
+        "200":
+          description: Lista de productos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+        "500":
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+    post:
+      tags: [Catalog]
+      summary: Crear producto
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductInput"
+      responses:
+        "201":
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+  /api/v1/catalog/products/{id}:
+    get:
+      tags: [Catalog]
+      summary: Obtener producto por ID
+      operationId: getProduct
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        "200":
+          description: Producto
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "404":
+          description: No encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+  /api/v1/users/health:
+    get:
+      tags: [Users]
+      summary: Salud del servicio usuarios
+      operationId: usersHealth
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /api/v1/users/users:
+    post:
+      tags: [Users]
+      summary: Registrar usuario
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "409":
+          description: Email ya registrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+  /api/v1/users/users/{id}:
+    get:
+      tags: [Users]
+      summary: Obtener usuario por ID
+      operationId: getUser
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        "200":
+          description: Usuario
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "404":
+          description: No encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+  /api/v1/orders/health:
+    get:
+      tags: [Orders]
+      summary: Salud del servicio pedidos
+      operationId: ordersHealth
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /api/v1/orders/orders:
+    post:
+      tags: [Orders]
+      summary: Crear pedido
+      operationId: placeOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderInput"
+      responses:
+        "201":
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: Solicitud inválida
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+  /api/v1/orders/orders/{id}:
+    get:
+      tags: [Orders]
+      summary: Obtener pedido por ID
+      operationId: getOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+      responses:
+        "200":
+          description: Pedido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+        "400":
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "404":
+          description: No encontrado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        service:
+          type: string
+          example: gateway
+
+    ErrorBody:
+      type: object
+      properties:
+        message:
+          type: string
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        seller_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        price_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    CreateProductInput:
+      type: object
+      required: [seller_id, title, description, price_cents]
+      properties:
+        seller_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        price_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        email:
+          type: string
+        full_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    RegisterInput:
+      type: object
+      required: [email, full_name]
+      properties:
+        email:
+          type: string
+        full_name:
+          type: string
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        buyer_id:
+          type: integer
+          format: int64
+        product_id:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+        total_cents:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+
+    CreateOrderInput:
+      type: object
+      required: [buyer_id, product_id, quantity]
+      properties:
+        buyer_id:
+          type: integer
+          format: int64
+        product_id:
+          type: integer
+          format: int64
+        quantity:
+          type: integer
+          minimum: 1

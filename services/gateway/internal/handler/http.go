@@ -6,6 +6,7 @@ import (
 	"plazaco/pkg/httpx"
 	"plazaco/services/gateway/internal/config"
 	"plazaco/services/gateway/internal/proxy"
+	"plazaco/services/gateway/internal/swagger"
 )
 
 type HTTP struct {
@@ -24,6 +25,8 @@ func (h *HTTP) Handler() http.Handler {
 }
 
 func (h *HTTP) routes() {
+	swagger.Register(h.mux)
+
 	h.mux.HandleFunc("GET /health", h.health)
 
 	catalog := http.StripPrefix("/api/v1/catalog", proxy.Forward(h.cfg.CatalogURL))
