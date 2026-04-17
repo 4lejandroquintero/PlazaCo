@@ -1,0 +1,10 @@
+module plazaco/services/users
+
+go 1.22
+
+require (
+	github.com/lib/pq v1.10.9
+	plazaco/pkg/httpx v0.0.0
+)
+
+replace plazaco/pkg/httpx => ../../pkg/httpx
