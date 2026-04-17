@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: plazaco-postgres
+    environment:
+      POSTGRES_USER: plazaco
+      POSTGRES_PASSWORD: plazaco_secret
+      POSTGRES_DB: plazaco_admin
+    ports:
+      - "5432:5432"
+    volumes:
+      - plazaco_pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plazaco -d plazaco_admin"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  catalog:
+    build:
+      context: .
+      dockerfile: services/catalog/Dockerfile
+    container_name: plazaco-catalog
+    environment:
+      CATALOG_ADDR: ":8081"
+      CATALOG_DATABASE_URL: postgres://plazaco:plazaco_secret@postgres:5432/catalog_db?sslmode=disable
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  users:
+    build:
+      context: .
+      dockerfile: services/users/Dockerfile
+    container_name: plazaco-users
+    environment:
+      USERS_ADDR: ":8082"
+      USERS_DATABASE_URL: postgres://plazaco:plazaco_secret@postgres:5432/users_db?sslmode=disable
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  orders:
+    build:
+      context: .
+      dockerfile: services/orders/Dockerfile
+    container_name: plazaco-orders
+    environment:
+      ORDERS_ADDR: ":8083"
+      ORDERS_DATABASE_URL: postgres://plazaco:plazaco_secret@postgres:5432/orders_db?sslmode=disable
+      CATALOG_BASE_URL: http://catalog:8081
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      catalog:
+        condition: service_started
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    container_name: plazaco-gateway
+    environment:
+      GATEWAY_ADDR: ":8080"
+      CATALOG_BASE_URL: http://catalog:8081
+      USERS_BASE_URL: http://users:8082
+      ORDERS_BASE_URL: http://orders:8083
+    ports:
+      - "8080:8080"
+    depends_on:
+      - catalog
+      - users
+      - orders
+
+volumes:
+  plazaco_pgdata:
