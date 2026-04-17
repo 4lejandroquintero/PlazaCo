@@ -7,7 +7,9 @@ services:
       POSTGRES_PASSWORD: plazaco_secret
       POSTGRES_DB: plazaco_admin
     ports:
-      - "5432:5432"
+      - "5420:5432"
+      - "5421:5432"
+      - "5422:5432"
     volumes:
       - plazaco_pgdata:/var/lib/postgresql/data
       - ./docker/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh:ro

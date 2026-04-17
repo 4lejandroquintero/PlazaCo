@@ -49,7 +49,7 @@ Cada servicio sigue una capa similar (SOLID y separacion de responsabilidades):
 
 ## Como empaqueto cada microservicio (Docker)
 
-- El `docker-compose.yml` en la raiz levanta **PostgreSQL 16** y los cuatro binarios.
+- El `docker-compose.yml` en la raiz levanta **PostgreSQL 16** y los cuatro binarios. Desde el **host** (DBeaver, `psql`, etc.) puedes conectar por cualquiera de los puertos publicados **5420**, **5421** o **5422** (todos apuntan al mismo Postgres en el contenedor, puerto interno 5432). Los microservicios dentro de Compose siguen usando `postgres:5432`.
 - El script `docker/postgres/init-databases.sh` se monta en `docker-entrypoint-initdb.d` y crea las bases `catalog_db`, `users_db` y `orders_db` la primera vez que arranca el volumen.
 - Cada servicio tiene un **Dockerfile multietapa**:
   - etapa `build`: imagen `golang:1.22-alpine`, copia todo el monorepo (`COPY . .`), compila desde `services/<nombre>` con `CGO_ENABLED=0` y flags `-ldflags="-s -w"` para binario pequeno;
